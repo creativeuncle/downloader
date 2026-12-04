@@ -2,6 +2,8 @@ const express = require('express');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
+const https = require('https');
 const cors = require('cors');
 
 const app = express();
@@ -317,6 +319,71 @@ function encodeFile(inputFile, outputFile, isAudio, onPercent) {
   });
 }
 
+// yt-dlp's own downloader currently rejects Snapchat's CDN media URLs with a
+// false-positive "unusual extension" safety check (a yt-dlp bug reproduced
+// identically across unrelated videos, not something our args control) — so
+// for Snapchat we fetch yt-dlp's resolved direct media URL ourselves instead
+// of asking yt-dlp to download it.
+async function fetchSnapchatDirectUrl(url) {
+  const result = await runYtDlp(['--dump-json', '--no-playlist', '--no-warnings', ...cookieArgs(), url], 60000);
+  if (result.code !== 0) {
+    console.error('Snapchat info error:', result.stderr);
+    throw new Error('Could not fetch Snapchat video. Make sure it is a public Spotlight or Story link.');
+  }
+
+  const info = JSON.parse(result.stdout);
+  const candidates = (info.formats || []).filter(f => f.vcodec && f.vcodec !== 'none' && f.url);
+  if (candidates.length) {
+    candidates.sort((a, b) => ((b.height || 0) * 10000 + (b.tbr || 0)) - ((a.height || 0) * 10000 + (a.tbr || 0)));
+    return candidates[0].url;
+  }
+  if (info.url) return info.url;
+  throw new Error('No downloadable format found for this Snapchat video.');
+}
+
+// Downloads a direct media URL to a file with progress, following redirects —
+// used for the Snapchat bypass above instead of yt-dlp's own downloader.
+function downloadDirectUrl(url, destPath, onProgress, redirectsLeft = 5) {
+  return new Promise((resolve, reject) => {
+    const client = url.startsWith('http:') ? http : https;
+    const request = client.get(url, (response) => {
+      if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+        response.resume();
+        if (redirectsLeft <= 0) {
+          reject(new Error('Too many redirects while downloading.'));
+          return;
+        }
+        downloadDirectUrl(response.headers.location, destPath, onProgress, redirectsLeft - 1).then(resolve, reject);
+        return;
+      }
+
+      if (response.statusCode !== 200) {
+        response.resume();
+        reject(new Error(`Direct download failed (HTTP ${response.statusCode}).`));
+        return;
+      }
+
+      const total = parseInt(response.headers['content-length'] || '0', 10);
+      let received = 0;
+      const file = fs.createWriteStream(destPath);
+
+      response.on('data', (chunk) => {
+        received += chunk.length;
+        if (total > 0 && onProgress) onProgress((received / total) * 100);
+      });
+
+      response.pipe(file);
+      file.on('finish', () => file.close(() => resolve()));
+      file.on('error', (err) => { fs.unlink(destPath, () => {}); reject(err); });
+    });
+
+    request.on('error', (err) => {
+      fs.unlink(destPath, () => {});
+      reject(err);
+    });
+  });
+}
+
 async function performDownload(url, formatId, type, onProgress = () => {}, options = {}) {
   // Re-encoding to H.264/AAC is only needed so iOS's Photos framework will
   // accept the file (see PHPhotosErrorDomain 3302 above) — the mobile/iOS
@@ -344,27 +411,41 @@ async function performDownload(url, formatId, type, onProgress = () => {}, optio
     ];
   }
 
-  onProgress('downloading', 0);
-  let result = await runYtDlp(buildFetchArgs([]), 3600000, (pct) => onProgress('downloading', pct));
+  let rawFile;
 
-  if (platform === 'youtube' && result.code !== 0 && !result.timedOut && BOT_CHECK_RE.test(result.stderr)) {
-    console.log('[YouTube] web client blocked, retrying download with android/tv client');
-    result = await runYtDlp(buildFetchArgs(YOUTUBE_FALLBACK_ARGS), 3600000, (pct) => onProgress('downloading', pct));
-  }
+  if (platform === 'snapchat') {
+    onProgress('downloading', 0);
+    const directUrl = await fetchSnapchatDirectUrl(url);
+    rawFile = path.join(TEMP_DIR, `raw_${jobTag}.mp4`);
+    try {
+      await downloadDirectUrl(directUrl, rawFile, (pct) => onProgress('downloading', pct));
+    } catch (err) {
+      console.error('Snapchat direct download failed:', err.message);
+      throw new Error('Download failed. Try a different quality or check the URL.');
+    }
+  } else {
+    onProgress('downloading', 0);
+    let result = await runYtDlp(buildFetchArgs([]), 3600000, (pct) => onProgress('downloading', pct));
 
-  if (result.timedOut) {
-    throw new Error('Download timed out (60 min). Try a lower quality.');
-  }
-  if (result.code !== 0) {
-    console.error('Download failed:', result.stderr);
-    throw new Error('Download failed. Try a different quality or check the URL.');
-  }
+    if (platform === 'youtube' && result.code !== 0 && !result.timedOut && BOT_CHECK_RE.test(result.stderr)) {
+      console.log('[YouTube] web client blocked, retrying download with android/tv client');
+      result = await runYtDlp(buildFetchArgs(YOUTUBE_FALLBACK_ARGS), 3600000, (pct) => onProgress('downloading', pct));
+    }
 
-  const rawFiles = fs.readdirSync(TEMP_DIR).filter(f => f.startsWith(`raw_${jobTag}`));
-  if (!rawFiles.length) {
-    throw new Error('Output file not found after download.');
+    if (result.timedOut) {
+      throw new Error('Download timed out (60 min). Try a lower quality.');
+    }
+    if (result.code !== 0) {
+      console.error('Download failed:', result.stderr);
+      throw new Error('Download failed. Try a different quality or check the URL.');
+    }
+
+    const rawFiles = fs.readdirSync(TEMP_DIR).filter(f => f.startsWith(`raw_${jobTag}`));
+    if (!rawFiles.length) {
+      throw new Error('Output file not found after download.');
+    }
+    rawFile = path.join(TEMP_DIR, rawFiles[0]);
   }
-  const rawFile = path.join(TEMP_DIR, rawFiles[0]);
 
   if (!isAudio && !encode) {
     const rawExt = path.extname(rawFile).slice(1) || 'mp4';
