@@ -5,6 +5,8 @@ import {
   SnapchatIcon,
   NewTwitterIcon,
   MetaIcon,
+  PinterestIcon,
+  RedditIcon,
 } from "hugeicons-react";
 import type { PlatformId } from "@/lib/platforms";
 
@@ -15,6 +17,8 @@ const ICONS: Record<PlatformId, typeof YoutubeIcon> = {
   snapchat: SnapchatIcon,
   twitter: NewTwitterIcon,
   facebook: MetaIcon,
+  pinterest: PinterestIcon,
+  reddit: RedditIcon,
 };
 
 export function PlatformIcon({

@@ -35,6 +35,8 @@ function detectPlatform(url) {
   if (isHost('snapchat.com')) return 'snapchat';
   if (isHost('twitter.com', 'x.com')) return 'twitter';
   if (isHost('facebook.com', 'fb.watch')) return 'facebook';
+  if (isHost('pinterest.com', 'pin.it')) return 'pinterest';
+  if (isHost('reddit.com', 'redd.it')) return 'reddit';
   return 'unknown';
 }
 
@@ -154,7 +156,7 @@ app.post('/api/info', async (req, res) => {
 
   const platform = detectPlatform(url);
   if (platform === 'unknown') {
-    return res.status(400).json({ error: 'Only YouTube, Instagram, TikTok, Snapchat, Twitter/X, and Facebook URLs are supported' });
+    return res.status(400).json({ error: 'Only YouTube, Instagram, TikTok, Snapchat, Twitter/X, Facebook, Pinterest, and Reddit URLs are supported' });
   }
 
   if (platform === 'snapchat' && !isPublicSnapchat(url)) {

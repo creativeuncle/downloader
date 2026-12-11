@@ -4,7 +4,9 @@ export type PlatformId =
   | "tiktok"
   | "snapchat"
   | "twitter"
-  | "facebook";
+  | "facebook"
+  | "pinterest"
+  | "reddit";
 
 export interface PlatformConfig {
   id: PlatformId;
@@ -95,6 +97,30 @@ export const PLATFORMS: PlatformConfig[] = [
     seoDescription:
       "Download public Facebook videos and Reels for free in HD. Paste the Facebook link and download instantly.",
     accent: "#1877F2",
+  },
+  {
+    id: "pinterest",
+    slug: "pinterest-video-downloader",
+    name: "Pinterest",
+    tabLabel: "Pinterest",
+    heading: "Pinterest Video Downloader",
+    tagline: "Download Pinterest videos and Pins in one click — free, no watermark.",
+    seoTitle: "Pinterest Video Downloader — Download Pinterest Videos Free | VidSnatch",
+    seoDescription:
+      "Download Pinterest videos and Pins for free, no sign-up required. Paste the Pin link and download instantly.",
+    accent: "#E60023",
+  },
+  {
+    id: "reddit",
+    slug: "reddit-video-downloader",
+    name: "Reddit",
+    tabLabel: "Reddit",
+    heading: "Reddit Video Downloader",
+    tagline: "Download Reddit videos from any post — free, fast, no login needed.",
+    seoTitle: "Reddit Video Downloader — Download Reddit Videos Free | VidSnatch",
+    seoDescription:
+      "Download videos from any Reddit post for free. No login, no app — just paste the Reddit link and download.",
+    accent: "#FF4500",
   },
 ];
 

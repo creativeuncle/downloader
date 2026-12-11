@@ -142,7 +142,7 @@ export function Downloader({ platform }: { platform: PlatformConfig }) {
             disabled={isFetching}
             className="shrink-0 rounded-2xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
           >
-            {isFetching ? "Fetching..." : "Fetch"}
+            {isFetching ? "Checking..." : "Download"}
           </button>
         </div>
 

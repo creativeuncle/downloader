@@ -107,7 +107,7 @@
     <div class="input-group">
       <input type="url" class="url-input" id="urlInput" placeholder="Paste YouTube, Instagram, TikTok, Snapchat, Twitter or Facebook link..." autocomplete="off"/>
       <button class="fetch-btn" id="fetchBtn" onclick="fetchInfo()">
-        <span id="fetchBtnText">Fetch</span>
+        <span id="fetchBtnText">Download</span>
         <div class="spinner" id="fetchSpinner"></div>
       </button>
     </div>
@@ -160,11 +160,13 @@
 
   const PLATFORM_COLORS = {
     youtube: '#FF0000', instagram: '#E1306C', tiktok: '#69C9D0',
-    snapchat: '#FFFC00', twitter: '#1DA1F2', facebook: '#1877F2'
+    snapchat: '#FFFC00', twitter: '#1DA1F2', facebook: '#1877F2',
+    pinterest: '#E60023', reddit: '#FF4500'
   };
   const PLATFORM_NAMES = {
     youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok',
-    snapchat: 'Snapchat', twitter: 'Twitter/X', facebook: 'Facebook'
+    snapchat: 'Snapchat', twitter: 'Twitter/X', facebook: 'Facebook',
+    pinterest: 'Pinterest', reddit: 'Reddit'
   };
 
   function detectPlatform(url) {
@@ -181,6 +183,8 @@
     if (isHost('snapchat.com')) return 'snapchat';
     if (isHost('twitter.com', 'x.com')) return 'twitter';
     if (isHost('facebook.com', 'fb.watch')) return 'facebook';
+    if (isHost('pinterest.com', 'pin.it')) return 'pinterest';
+    if (isHost('reddit.com', 'redd.it')) return 'reddit';
     return null;
   }
 
@@ -212,7 +216,7 @@
     document.getElementById('preview').classList.remove('show');
     const btn = document.getElementById('fetchBtn');
     btn.disabled = true;
-    document.getElementById('fetchBtnText').textContent = 'Fetching...';
+    document.getElementById('fetchBtnText').textContent = 'Checking...';
     document.getElementById('fetchSpinner').style.display = 'block';
     try {
       const res = await fetch('/api/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
@@ -223,7 +227,7 @@
     } catch { showToast('Server not reachable. Make sure the backend is running.'); }
     finally {
       btn.disabled = false;
-      document.getElementById('fetchBtnText').textContent = 'Fetch';
+      document.getElementById('fetchBtnText').textContent = 'Download';
       document.getElementById('fetchSpinner').style.display = 'none';
     }
   }
