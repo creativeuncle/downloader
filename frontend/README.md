@@ -1,7 +1,7 @@
 # VidSnatch — Next.js Frontend
 
 A Next.js (App Router) frontend for the VidSnatch backend (`../server.js`), built for SEO: each
-platform (YouTube, Instagram, TikTok, Snapchat, Twitter/X, Facebook) has its own route with its
+platform (YouTube, Instagram, TikTok, Snapchat, Twitter/X, Facebook, Pinterest, Reddit) has its own route with its
 own `<title>` and `<h1>`, while the actual download logic works with any URL regardless of which
 page you're on (the backend detects the real platform from the pasted link).
 
@@ -14,6 +14,8 @@ page you're on (the backend detects the real platform from the pasted link).
 - `/snapchat-video-downloader`
 - `/twitter-video-downloader`
 - `/facebook-video-downloader`
+- `/pinterest-video-downloader`
+- `/reddit-video-downloader`
 
 Platform metadata (heading, tagline, SEO title/description, icon) lives in `src/lib/platforms.ts`.
 
