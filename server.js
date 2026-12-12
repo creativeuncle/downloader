@@ -130,17 +130,62 @@ function resolveRedirects(url, redirectsLeft = 5) {
         },
       },
       (res) => {
-        res.destroy();
-        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirectsLeft > 0) {
-          const next = new URL(res.headers.location, url).toString();
-          resolveRedirects(next, redirectsLeft - 1).then(resolve);
-        } else {
-          resolve(url);
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.destroy();
+          if (redirectsLeft > 0) {
+            const next = new URL(res.headers.location, url).toString();
+            resolveRedirects(next, redirectsLeft - 1).then(resolve);
+          } else {
+            resolve(url);
+          }
+          return;
         }
+
+        if (res.statusCode !== 200) {
+          res.destroy();
+          console.warn(`[redirect] ${url} did not redirect (HTTP ${res.statusCode}), using as-is`);
+          resolve(url);
+          return;
+        }
+
+        // No HTTP-level redirect — some single-page sites (Reddit's share
+        // links included) serve a 200 "app shell" page at the short link and
+        // resolve it client-side with JS, but still render a canonical/og:url
+        // meta tag server-side (for link-preview unfurling). Read just enough
+        // of the body to find one, rather than downloading the full page.
+        let body = '';
+        let bytes = 0;
+        const LIMIT = 200 * 1024;
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          body += chunk;
+          bytes += chunk.length;
+          if (bytes >= LIMIT) res.destroy();
+        });
+        res.on('close', () => {
+          const match =
+            body.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i) ||
+            body.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i);
+          if (match) {
+            const canonical = new URL(match[1], url).toString();
+            if (canonical !== url) {
+              resolve(canonical);
+              return;
+            }
+          }
+          resolve(url);
+        });
       }
     );
-    req.on('error', () => resolve(url));
-    req.setTimeout(8000, () => { req.destroy(); resolve(url); });
+    req.on('error', (err) => {
+      console.warn(`[redirect] request to ${url} failed: ${err.message}`);
+      resolve(url);
+    });
+    req.setTimeout(8000, () => {
+      console.warn(`[redirect] request to ${url} timed out`);
+      req.destroy();
+      resolve(url);
+    });
     req.end();
   });
 }
@@ -218,7 +263,9 @@ app.post('/api/info', async (req, res) => {
   }
 
   if (needsRedirectResolve(url)) {
+    const original = url;
     url = await resolveRedirects(url);
+    console.log(`[redirect] ${original} -> ${url}`);
   }
 
   const platform = detectPlatform(url);
@@ -469,7 +516,9 @@ async function performDownload(url, formatId, type, onProgress = () => {}, optio
   // what's promised in the UI, not whatever codec the source served.
   const { encode = true } = options;
   if (needsRedirectResolve(url)) {
+    const original = url;
     url = await resolveRedirects(url);
+    console.log(`[redirect] ${original} -> ${url}`);
   }
   const platform = detectPlatform(url);
   const isAudio = type === 'audio';
