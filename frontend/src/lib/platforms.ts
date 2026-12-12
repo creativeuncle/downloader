@@ -33,7 +33,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "YouTube",
     heading: "YouTube Video Downloader",
     tagline: "Paste any YouTube link and download the video in HD, 4K or MP3 — free, no sign-up.",
-    seoTitle: "YouTube Video Downloader — Download YouTube Videos Free | VidSnatch",
+    seoTitle: "YouTube Video Downloader — Download YouTube Videos Free | Any Downloader",
     seoDescription:
       "Download YouTube videos in HD, 4K or MP3 for free. No app, no sign-up — just paste the link and download.",
     accent: "#FF0000",
@@ -45,7 +45,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "Instagram",
     heading: "Instagram Video Downloader",
     tagline: "Download Instagram Reels, videos and posts in one click — free, no watermark.",
-    seoTitle: "Instagram Video & Reels Downloader — Free, No Watermark | VidSnatch",
+    seoTitle: "Instagram Video & Reels Downloader — Free, No Watermark | Any Downloader",
     seoDescription:
       "Download Instagram Reels and videos for free, no watermark, no app required. Paste the link and download instantly.",
     accent: "#E1306C",
@@ -57,7 +57,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "TikTok",
     heading: "TikTok Video Downloader",
     tagline: "Save any TikTok video to your device — free, fast, no watermark.",
-    seoTitle: "TikTok Video Downloader — Download TikTok Videos Without Watermark | VidSnatch",
+    seoTitle: "TikTok Video Downloader — Download TikTok Videos Without Watermark | Any Downloader",
     seoDescription:
       "Download TikTok videos for free without the watermark. Paste a TikTok link and download in seconds.",
     accent: "#69C9D0",
@@ -69,7 +69,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "Snapchat",
     heading: "Snapchat Video Downloader",
     tagline: "Download public Snapchat Spotlight & Story videos for free.",
-    seoTitle: "Snapchat Spotlight & Story Downloader — Free | VidSnatch",
+    seoTitle: "Snapchat Spotlight & Story Downloader — Free | Any Downloader",
     seoDescription:
       "Download public Snapchat Spotlight and Story videos for free. Paste the link and save it to your device.",
     accent: "#FFFC00",
@@ -81,7 +81,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "Twitter/X",
     heading: "Twitter (X) Video Downloader",
     tagline: "Download videos and GIFs from any Tweet on X — free, no login needed.",
-    seoTitle: "Twitter (X) Video Downloader — Download Videos from Tweets | VidSnatch",
+    seoTitle: "Twitter (X) Video Downloader — Download Videos from Tweets | Any Downloader",
     seoDescription:
       "Download videos and GIFs from X (Twitter) posts for free. No login, no app — just paste the tweet link.",
     accent: "#1DA1F2",
@@ -93,7 +93,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "Facebook",
     heading: "Facebook Video Downloader",
     tagline: "Download public Facebook videos and Reels for free, in HD.",
-    seoTitle: "Facebook Video Downloader — Download Facebook Videos Free | VidSnatch",
+    seoTitle: "Facebook Video Downloader — Download Facebook Videos Free | Any Downloader",
     seoDescription:
       "Download public Facebook videos and Reels for free in HD. Paste the Facebook link and download instantly.",
     accent: "#1877F2",
@@ -105,7 +105,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "Pinterest",
     heading: "Pinterest Video Downloader",
     tagline: "Download Pinterest videos and Pins in one click — free, no watermark.",
-    seoTitle: "Pinterest Video Downloader — Download Pinterest Videos Free | VidSnatch",
+    seoTitle: "Pinterest Video Downloader — Download Pinterest Videos Free | Any Downloader",
     seoDescription:
       "Download Pinterest videos and Pins for free, no sign-up required. Paste the Pin link and download instantly.",
     accent: "#E60023",
@@ -117,7 +117,7 @@ export const PLATFORMS: PlatformConfig[] = [
     tabLabel: "Reddit",
     heading: "Reddit Video Downloader",
     tagline: "Download Reddit videos from any post — free, fast, no login needed.",
-    seoTitle: "Reddit Video Downloader — Download Reddit Videos Free | VidSnatch",
+    seoTitle: "Reddit Video Downloader — Download Reddit Videos Free | Any Downloader",
     seoDescription:
       "Download videos from any Reddit post for free. No login, no app — just paste the Reddit link and download.",
     accent: "#FF4500",

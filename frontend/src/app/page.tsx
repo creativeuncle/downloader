@@ -3,7 +3,7 @@ import { PLATFORMS } from "@/lib/platforms";
 import { PlatformPage } from "@/components/PlatformPage";
 
 export const metadata: Metadata = {
-  title: "VidSnatch — Free Video Downloader for YouTube, Instagram, TikTok & More",
+  title: "Any Downloader — Free Video Downloader for YouTube, Instagram, TikTok & More",
   description:
     "Download videos from YouTube, Instagram, TikTok, Snapchat, Twitter/X and Facebook for free. No app, no sign-up.",
 };

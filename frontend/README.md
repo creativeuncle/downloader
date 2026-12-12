@@ -1,6 +1,6 @@
-# VidSnatch — Next.js Frontend
+# Any Downloader — Next.js Frontend
 
-A Next.js (App Router) frontend for the VidSnatch backend (`../server.js`), built for SEO: each
+A Next.js (App Router) frontend for the Any Downloader backend (`../server.js`), built for SEO: each
 platform (YouTube, Instagram, TikTok, Snapchat, Twitter/X, Facebook, Pinterest, Reddit) has its own route with its
 own `<title>` and `<h1>`, while the actual download logic works with any URL regardless of which
 page you're on (the backend detects the real platform from the pasted link).

@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "VidSnatch — Free Video Downloader",
+    default: "Any Downloader — Free Video Downloader",
     template: "%s",
   },
   description:
