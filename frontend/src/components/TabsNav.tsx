@@ -9,13 +9,13 @@ export function TabsNav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-4 z-50 mx-auto w-full max-w-4xl px-4">
+    <header className="sticky top-4 z-50 mx-auto w-full max-w-7xl px-4">
       <nav className="flex items-center gap-1 overflow-x-auto rounded-full border border-black/5 bg-white/90 px-2 py-2 shadow-[0_8px_30px_rgb(0,0,0,0.08)] backdrop-blur">
         <Link
           href="/"
           className="mr-1 shrink-0 rounded-full px-3 py-2 text-sm font-extrabold tracking-tight text-zinc-900"
         >
-          Vid<span className="text-orange-500">Snatch</span>
+          Any<span className="text-orange-500">Downloader</span>
         </Link>
 
         {PLATFORMS.map((p) => {

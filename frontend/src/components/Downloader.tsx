@@ -113,7 +113,7 @@ export function Downloader({ platform }: { platform: PlatformConfig }) {
       const ext = selected.type === "audio" ? "mp3" : "mp4";
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `vidsnatch_${Date.now()}.${ext}`;
+      a.download = `anydownloader_${Date.now()}.${ext}`;
       a.click();
       URL.revokeObjectURL(a.href);
 
