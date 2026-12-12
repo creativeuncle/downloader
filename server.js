@@ -114,11 +114,23 @@ function resolveRedirects(url, redirectsLeft = 5) {
       return;
     }
     const client = parsed.protocol === 'http:' ? http : https;
+    // GET, not HEAD — Reddit (and plenty of other CDN-fronted sites) block
+    // or mishandle HEAD requests on these short links, so a HEAD attempt
+    // gets back something other than the real redirect. The response body
+    // is destroyed as soon as headers arrive, so this doesn't actually
+    // download the page.
     const req = client.request(
       url,
-      { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } },
+      {
+        method: 'GET',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      },
       (res) => {
-        res.resume();
+        res.destroy();
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirectsLeft > 0) {
           const next = new URL(res.headers.location, url).toString();
           resolveRedirects(next, redirectsLeft - 1).then(resolve);
