@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const homePlatform = {
   ...PLATFORMS[0],
   name: "video",
-  heading: HOME_TITLE,
+  heading: "Free Online Video Downloader",
   tagline:
     "Paste any link from YouTube, Instagram, TikTok, Snapchat, Twitter/X, Facebook, Pinterest or Reddit — download instantly, free.",
 };
